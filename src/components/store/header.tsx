@@ -1,9 +1,9 @@
-import { ChevronDown, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
-import { CategoryIcon } from "@/components/shared/category-icon";
 import { SearchBox } from "@/components/store/search-box";
 import { CartButton, CartSheet } from "@/components/store/cart-sheet";
 import { MobileMenu } from "@/components/store/mobile-menu";
+import { CategoriesMenu } from "@/components/store/categories-menu";
 import { AccountButton } from "@/components/store/account-button";
 import { LanguageSwitch } from "@/components/store/language-switch";
 import { Link } from "@/i18n/client";
@@ -22,7 +22,7 @@ export async function Header() {
     locale === "fr"
       ? settings.announcement
       : `${fmt(t.home.heroNoteFree, { amount: formatPrice(settings.freeShippingThreshold, locale) })} — ${t.trust.codTitle}`;
-  const nav = categories.map((c) => ({ ...c, label: localName(locale, c), children: c.children.map((s) => ({ ...s, label: localName(locale, s) })) }));
+  const menu = categories.map((c) => ({ id: c.id, slug: c.slug, icon: c.icon, label: localName(locale, c), children: c.children.map((s) => ({ id: s.id, slug: s.slug, label: localName(locale, s) })) }));
 
   return (
     <>
@@ -39,10 +39,14 @@ export async function Header() {
       </div>
       <header className="sticky top-0 z-40 border-b border-border/70 bg-card/95 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80">
         <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-8">
-          <MobileMenu categories={nav.map((c) => ({ id: c.id, slug: c.slug, icon: c.icon, label: c.label, children: c.children.map((s) => ({ id: s.id, slug: s.slug, label: s.label })) }))} phone={settings.phone} />
+          <MobileMenu categories={menu} phone={settings.phone} />
           <Logo className="shrink-0" />
+          <CategoriesMenu categories={menu} />
           <SearchBox className="hidden max-w-2xl flex-1 md:block" />
           <div className="ms-auto flex items-center gap-1">
+            <Link href="/promotions" className="hidden h-10 items-center rounded-full px-3 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 xl:flex">
+              {t.header.promotions}
+            </Link>
             <AccountButton />
             <CartButton />
           </div>
@@ -50,36 +54,6 @@ export async function Header() {
         <div className="container-page pb-3 md:hidden">
           <SearchBox />
         </div>
-        <nav aria-label={t.header.categories} className="hidden lg:block">
-          <ul className="container-page flex h-14 items-center gap-1.5">
-            {nav.map((c) => (
-              <li key={c.id} className="group relative">
-                <Link href={`/categorie/${c.slug}`} className="flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground group-focus-within:bg-muted">
-                  <CategoryIcon name={c.icon} className="size-4 text-primary" />
-                  {c.label}
-                  {c.children.length ? <ChevronDown className="size-3.5 opacity-50 transition-transform group-hover:rotate-180" aria-hidden /> : null}
-                </Link>
-                {c.children.length ? (
-                  <div className="invisible absolute start-0 top-full z-50 min-w-64 translate-y-1 rounded-2xl border bg-popover p-2 opacity-0 shadow-tile transition-[opacity,transform] duration-200 group-focus-within:translate-y-0 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    {c.children.map((sub) => (
-                      <Link key={sub.id} href={`/categorie/${sub.slug}`} className="block rounded-lg px-3 py-2 text-sm hover:bg-muted">
-                        {sub.label}
-                      </Link>
-                    ))}
-                    <Link href={`/categorie/${c.slug}`} className="mt-1 block rounded-lg border-t px-3 pb-2 pt-2.5 text-sm font-medium text-primary hover:bg-muted">
-                      {fmt(t.header.viewCategory, { name: c.label })}
-                    </Link>
-                  </div>
-                ) : null}
-              </li>
-            ))}
-            <li className="ms-auto">
-              <Link href="/promotions" className="flex h-10 items-center rounded-full bg-destructive/10 px-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/15">
-                {t.header.promotions}
-              </Link>
-            </li>
-          </ul>
-        </nav>
       </header>
       <CartSheet freeShippingThreshold={settings.freeShippingThreshold} whatsapp={settings.whatsapp} />
     </>

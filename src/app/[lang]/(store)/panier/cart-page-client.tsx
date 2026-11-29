@@ -54,7 +54,7 @@ export function CartPageClient({ whatsapp, freeShippingThreshold }: { whatsapp: 
           </li>
         ))}
       </ul>
-      <aside className="h-fit space-y-5 rounded-3xl border bg-card p-6 lg:sticky lg:top-36">
+      <aside className="h-fit space-y-5 rounded-3xl border bg-card p-6 lg:sticky lg:top-24">
         <FreeShippingProgress subtotal={quote?.subtotal ?? 0} threshold={freeShippingThreshold} />
         <dl className="space-y-2 border-t pt-4 text-sm">
           <div className="flex justify-between"><dt className="text-muted-foreground">{t.cart.subtotal}</dt><dd className="tabular-nums">{quote ? price(quote.subtotal) : "…"}</dd></div>
