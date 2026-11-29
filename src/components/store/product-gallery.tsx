@@ -60,7 +60,7 @@ export function ProductGallery({ images, name }: { images: Img[]; name: string }
             const i = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
             if (i !== index) setIndex(i);
           }}
-          className="flex aspect-square snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-3xl border bg-white scrollbar-none"
+          className="flex aspect-square snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-3xl bg-stage ring-1 ring-border/60 scrollbar-none"
         >
           {images.map((img, i) => (
             <button key={img.key} type="button" onClick={() => { setIndex(i); setZoom(true); }} className="relative size-full shrink-0 cursor-zoom-in snap-center" aria-label={t.product.zoom}>
