@@ -92,7 +92,7 @@ export function SearchBox({ className, autoFocus, onNavigate }: { className?: st
               setActive((a) => Math.max(-1, a - 1));
             } else if (e.key === "Escape") setOpen(false);
           }}
-          className="h-11 w-full rounded-full border border-input bg-background ps-10 pe-10 text-sm outline-none transition placeholder:text-muted-foreground focus:border-ring focus:bg-background focus:ring-3 focus:ring-ring/20 [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-full border border-transparent bg-muted ps-10 pe-10 text-sm outline-none transition placeholder:text-muted-foreground focus:border-ring focus:bg-background focus:ring-3 focus:ring-ring/20 [&::-webkit-search-cancel-button]:hidden"
         />
         {isFetching ? (
           <Loader2 className="absolute end-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
