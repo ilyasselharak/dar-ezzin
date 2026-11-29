@@ -151,7 +151,7 @@ export function ListingSidebar({ facets }: { facets: ListingResult["facets"] }) 
   const { t } = useI18n();
   return (
     <aside className="hidden lg:block" aria-label={t.listing.filters}>
-      <div className="sticky top-36 rounded-2xl border bg-card p-5"><FilterPanel facets={facets} /></div>
+      <div className="sticky top-24 rounded-2xl border bg-card p-5"><FilterPanel facets={facets} /></div>
     </aside>
   );
 }

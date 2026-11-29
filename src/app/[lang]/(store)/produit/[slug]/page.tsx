@@ -119,7 +119,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/produit
         <Breadcrumbs items={crumbs} />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
-          <div className="lg:sticky lg:top-36 lg:self-start">
+          <div className="lg:sticky lg:top-24 lg:self-start">
             <ProductGallery images={product.images.map((i) => ({ key: i.key, alt: i.alt }))} name={name} />
           </div>
 
