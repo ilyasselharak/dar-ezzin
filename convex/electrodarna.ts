@@ -147,46 +147,63 @@ export const createClone = internalMutation({
   },
 });
 
+async function cloneByIds(
+  ctx: ActionCtx,
+  ids: string[],
+  status: "DRAFT" | "ACTIVE",
+  user: { id: string; name: string },
+): Promise<{ created: number; skipped: number; failed: string[] }> {
+  if (!ids.length || ids.length > 50) fail("Sélectionnez entre 1 et 50 produits.");
+  const remote = await fetchByIds(ids);
+  if (!remote.length) fail("Produits introuvables sur Electro Darna.");
+  const linked = new Set((await ctx.runQuery(internal.electrodarna.linkedIds, {})).map((l) => l.sourceId));
+
+  let created = 0;
+  let skipped = 0;
+  const failed: string[] = [];
+  for (const p of remote) {
+    if (linked.has(p.id)) {
+      skipped++;
+      continue;
+    }
+    const images: CloudinaryUpload[] = [];
+    try {
+      for (const url of p.imageUrls.slice(0, MAX_IMAGES)) {
+        try {
+          images.push(await uploadFromUrl(url, "products"));
+        } catch (err) {
+          console.warn("Electro Darna image import failed", url, err);
+        }
+      }
+      const res = await ctx.runMutation(internal.electrodarna.createClone, { remote: p, images, status, userId: user.id, userName: user.name });
+      if (res.created) created++;
+      else {
+        skipped++;
+        await deleteImages(images.map((i) => i.key));
+      }
+    } catch (err) {
+      console.error("Electro Darna clone failed", p.id, err);
+      await deleteImages(images.map((i) => i.key));
+      failed.push(p.name);
+    }
+  }
+  return { created, skipped, failed };
+}
+
 export const importProducts = action({
   args: { ids: v.array(v.string()), status: v.union(v.literal("DRAFT"), v.literal("ACTIVE")) },
   handler: async (ctx, { ids, status }): Promise<{ created: number; skipped: number; failed: string[] }> => {
     const user = await requireStaff(ctx);
-    if (!ids.length || ids.length > 50) fail("Sélectionnez entre 1 et 50 produits.");
-    const remote = await fetchByIds(ids);
-    if (!remote.length) fail("Produits introuvables sur Electro Darna.");
-    const linked = new Set((await ctx.runQuery(internal.electrodarna.linkedIds, {})).map((l) => l.sourceId));
-
-    let created = 0;
-    let skipped = 0;
-    const failed: string[] = [];
-    for (const p of remote) {
-      if (linked.has(p.id)) {
-        skipped++;
-        continue;
-      }
-      const images: CloudinaryUpload[] = [];
-      try {
-        for (const url of p.imageUrls.slice(0, MAX_IMAGES)) {
-          try {
-            images.push(await uploadFromUrl(url, "products"));
-          } catch (err) {
-            console.warn("Electro Darna image import failed", url, err);
-          }
-        }
-        const res = await ctx.runMutation(internal.electrodarna.createClone, { remote: p, images, status, userId: user.id, userName: user.name });
-        if (res.created) created++;
-        else {
-          skipped++;
-          await deleteImages(images.map((i) => i.key));
-        }
-      } catch (err) {
-        console.error("Electro Darna clone failed", p.id, err);
-        await deleteImages(images.map((i) => i.key));
-        failed.push(p.name);
-      }
-    }
-    return { created, skipped, failed };
+    return cloneByIds(ctx, ids, status, user);
   },
+});
+
+// Import chosen products from the terminal (same as the admin button, without a session):
+//   npx convex run electrodarna:importFromCli '{"ids":["…"],"status":"DRAFT"}' --prod
+export const importFromCli = internalAction({
+  args: { ids: v.array(v.string()), status: v.union(v.literal("DRAFT"), v.literal("ACTIVE")) },
+  handler: (ctx, { ids, status }): Promise<{ created: number; skipped: number; failed: string[] }> =>
+    cloneByIds(ctx, ids, status, { id: "cli", name: "Import terminal" }),
 });
 
 // ── Stock sync ─────────────────────────────────────────────
