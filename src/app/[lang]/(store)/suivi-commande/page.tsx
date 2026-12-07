@@ -6,7 +6,7 @@ import { getSeoSettings } from "@/server/queries/seo";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return localizedMetadata({ title: t.track.title, description: t.track.description, path: "/suivi-commande", seo: await getSeoSettings() });
+  return localizedMetadata({ title: t.track.title, description: t.track.description, path: "/suivi-commande", noIndex: true, seo: await getSeoSettings() });
 }
 
 export default async function TrackOrderPage() {

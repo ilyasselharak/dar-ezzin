@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import { imageUrl } from "@/lib/images";
-import { DEFAULT_SEO, type SeoMetaValues, type SeoSettingsValues } from "@convex/lib/seoRules";
+import { DEFAULT_SEO, renderedTitle, type SeoMetaValues, type SeoSettingsValues } from "@convex/lib/seoRules";
 import { LANG_TAG, localizePath, OG_LOCALE, type Locale } from "@/i18n/config";
+import { ar } from "@/i18n/dictionaries/ar";
+import { fr } from "@/i18n/dictionaries/fr";
 
 export type SeoSettings = SeoSettingsValues;
 export type SeoMeta = SeoMetaValues;
 
 export const DEFAULT_DESCRIPTION = DEFAULT_SEO.defaultDescription;
 export const FALLBACK_OG_PATH = "/og";
+/** Arabic store name (single source: the Arabic dictionary). Used as the title suffix on AR pages. */
+export const STORE_NAME_AR = ar.brand.name;
+/** Other spellings that count as "the title already names the store". */
+const STORE_ALIASES = [STORE_NAME_AR, fr.brand.name];
 
 /** Public origin used in canonicals, sitemaps and JSON-LD (Admin → SEO override, else NEXT_PUBLIC_SITE_URL). */
 const LIVE_URL = "https://www.dar-ezzin.ma";
@@ -45,7 +51,7 @@ type BuildArgs = {
   canonical?: string | null;
   ogTitle?: string | null;
   ogDescription?: string | null;
-  /** Title rendered as-is, without the " | Site" template. */
+  /** Title rendered as-is, without the " | Site" suffix. */
   absoluteTitle?: boolean;
   seo?: SeoSettings | null;
   /** Page language: canonical is the URL in that language, with hreflang alternates for both. */
@@ -55,6 +61,8 @@ type BuildArgs = {
 /** Consistent metadata with canonical URL, robots and Open Graph for every page. */
 export function buildMetadata({ title, description, path, image, imageAlt, noIndex, noFollow, type = "website", keywords, canonical, ogTitle, ogDescription, absoluteTitle, seo, locale = "fr" }: BuildArgs): Metadata {
   const s = seo ?? DEFAULT_SEO;
+  // " | Store" (Arabic name on AR pages) only when the whole title fits in 60 characters and doesn't already name the store.
+  const fullTitle = absoluteTitle ? title : renderedTitle(title, locale === "ar" ? STORE_NAME_AR : s.siteName, [s.siteName, ...STORE_ALIASES]);
   const desc = description?.trim() || s.defaultDescription || DEFAULT_DESCRIPTION;
   const custom = canonical?.trim();
   const url = urlFor(custom ? (custom.startsWith("/") ? localizePath(locale, custom) : custom) : localizePath(locale, path), seo);
@@ -70,7 +78,7 @@ export function buildMetadata({ title, description, path, image, imageAlt, noInd
   const shareTitle = ogTitle?.trim() || title;
   const shareDesc = ogDescription?.trim() || desc;
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: { absolute: fullTitle },
     description: desc,
     ...(keywords?.length ? { keywords } : {}),
     alternates: { canonical: url, ...(languages ? { languages } : {}) },

@@ -166,7 +166,7 @@ export const fr = {
     categoryTitle: "{name} au meilleur prix au Maroc",
     categoryDescription: "Achetez {name} au meilleur prix au Maroc chez {site}. Livraison partout au Maroc, paiement à la livraison.",
     brandTitle: "{name} Maroc — prix et produits",
-    brandDescription: "Tous les produits {name} au meilleur prix au Maroc chez {site}. Garantie officielle, livraison partout au Maroc.",
+    brandDescription: "Tous les produits {name} au meilleur prix au Maroc chez {site}. Comparez les modèles et les prix, livraison partout au Maroc et paiement à la livraison.",
     promotionsMetaTitle: "Promotions électroménager au Maroc",
     promotionsMetaDescription: "Les meilleures promotions sur l'électroménager au Maroc : réfrigérateurs, machines à laver, climatiseurs et plus. Livraison partout au Maroc.",
     allProductsMetaTitle: "Tous nos produits d'électroménager",
