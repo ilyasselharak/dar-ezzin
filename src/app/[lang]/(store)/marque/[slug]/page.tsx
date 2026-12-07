@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/store/breadcrumbs";
 import { ProductListing } from "@/components/store/product-listing";
-import { getBrandBySlug, listProducts } from "@/server/queries/catalog";
+import { getActiveBrands, getBrandBySlug, listProducts } from "@/server/queries/catalog";
 import { parseListingParams } from "@/lib/listing-params";
 import { pagedPath, pagedTitle } from "@/lib/seo";
 import { localizedMetadata } from "@/lib/seo-server";
@@ -12,7 +12,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/marque/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const [brand, seo, locale] = await Promise.all([getBrandBySlug(slug), getSeoSettings(), getLocale()]);
+  const [brand, seo, locale, stocked] = await Promise.all([getBrandBySlug(slug), getSeoSettings(), getLocale(), getActiveBrands()]);
   if (!brand) return {};
   const t = await getDictionary(locale);
   const { hasFilters, page } = parseListingParams(await searchParams);
@@ -21,7 +21,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
     title: pagedTitle((fr ? brand.metaTitle : null) ?? fmt(t.listing.brandTitle, { name: brand.name }), page, t.listing.pageSuffix),
     description: (fr ? brand.metaDescription : null) ?? fmt(t.listing.brandDescription, { name: brand.name, site: fr ? seo.siteName : t.brand.name }),
     path: pagedPath(`/marque/${brand.slug}`, page),
-    noIndex: hasFilters,
+    // No active product = near-empty page: noindex, follow (indexed again automatically once stocked).
+    noIndex: hasFilters || !stocked.some((b) => b.slug === brand.slug),
     seo,
   });
 }

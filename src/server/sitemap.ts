@@ -1,5 +1,5 @@
 import "server-only";
-import { getSitemapData } from "@/server/queries/catalog";
+import { getActiveBrands, getSitemapData } from "@/server/queries/catalog";
 import { getSeoSettings } from "@/server/queries/seo";
 import { STATIC_PAGES } from "@/lib/content/pages";
 import { imageUrl } from "@/lib/images";
@@ -31,7 +31,7 @@ export async function sitemapEntries(section: SitemapSection): Promise<Entry[]> 
         { loc: urlFor("/promotions", seo), lastmod: now, changefreq: "daily", priority: 0.8 },
         { loc: urlFor("/recherche", seo), lastmod: now, changefreq: "daily", priority: 0.6 },
         ...(seo.sitemapIncludeStaticPages
-          ? [...Object.keys(STATIC_PAGES).map((p) => ({ loc: urlFor(`/${p}`, seo), changefreq: "yearly", priority: 0.3 })), { loc: urlFor("/suivi-commande", seo), changefreq: "yearly", priority: 0.3 }]
+          ? Object.keys(STATIC_PAGES).map((p) => ({ loc: urlFor(`/${p}`, seo), changefreq: "yearly", priority: 0.3 }))
           : []),
       ];
     case "categories":
@@ -54,8 +54,12 @@ export async function sitemapEntries(section: SitemapSection): Promise<Entry[]> 
           priority: 0.8,
           images: seo.sitemapIncludeImages ? p.images.map((i) => imageUrl(i.key, 1200)) : undefined,
         }));
-    case "brands":
-      return seo.sitemapIncludeBrands ? data.brands.map((b) => ({ loc: urlFor(`/marque/${b.slug}`, seo), lastmod: b.updatedAt, changefreq: "weekly", priority: 0.6 })) : [];
+    case "brands": {
+      if (!seo.sitemapIncludeBrands) return [];
+      // Brand pages with no active product are noindex (see marque/[slug]); they come back once stocked.
+      const stocked = new Set((await getActiveBrands()).map((b) => b.slug));
+      return data.brands.filter((b) => stocked.has(b.slug)).map((b) => ({ loc: urlFor(`/marque/${b.slug}`, seo), lastmod: b.updatedAt, changefreq: "weekly", priority: 0.6 }));
+    }
   }
 }
 

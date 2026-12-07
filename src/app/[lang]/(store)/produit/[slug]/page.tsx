@@ -20,6 +20,7 @@ import { localizedMetadata } from "@/lib/seo-server";
 import { imageUrl } from "@/lib/images";
 import { discountPercent, formatPrice } from "@/lib/money";
 import { cn, truncate } from "@/lib/utils";
+import { fitFallbackTitle } from "@convex/lib/seoRules";
 
 type Spec = { label: string; value: string };
 
@@ -40,7 +41,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/produit/[s
   const fallbackDesc = truncate(fmt(t.product.metaDescription, { name: product.brand && !name.includes(product.brand.name) ? `${name} ${product.brand.name}` : name, price: formatPrice(product.price, locale) }), 160);
   // Arabic pages use the Arabic SEO fields from Admin → SEO, else Arabic fallbacks.
   return localizedMetadata({
-    title: locale === "ar" ? meta.titleAr || fmt(t.product.metaTitle, { name }) : product.metaTitle ?? fmt(t.product.metaTitle, { name }),
+    // Automatic titles stay within 60 characters without cutting words (DAR-006); custom titles are used as written.
+    title: locale === "ar" ? meta.titleAr || fitFallbackTitle(name, t.product.metaTitle) : product.metaTitle ?? fitFallbackTitle(name, t.product.metaTitle),
     description: locale === "ar" ? meta.metaDescriptionAr || fallbackDesc : product.metaDescription ?? fallbackDesc,
     path: `/produit/${product.slug}`,
     canonical: meta.canonicalUrl,

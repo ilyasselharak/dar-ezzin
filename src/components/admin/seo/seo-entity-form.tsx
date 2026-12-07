@@ -176,7 +176,7 @@ export function SeoEntityForm({ kind, id, initial, imageKey, publicPath, isPubli
               <Field label="Titre H1 (affiché sur la page)" error={errors.seo?.h1?.message} hint={`Vide = ${isCategory ? "nom de la catégorie" : "nom du produit"}.`}>
                 <Input {...register("seo.h1")} placeholder={v.name || source.name} />
               </Field>
-              <Field label="Titre SEO (balise title)" error={errors.metaTitle?.message} counter={{ value: audit.titleLength, min: SEO_LIMITS.titleMin, max: SEO_LIMITS.titleMax }} hint={`Le compteur inclut « | ${siteName} » ajouté automatiquement.`}>
+              <Field label="Titre SEO (balise title)" error={errors.metaTitle?.message} counter={{ value: audit.titleLength, min: SEO_LIMITS.titleMin, max: SEO_LIMITS.titleMax }} hint={`« | ${siteName} » est ajouté seulement si le titre complet tient en ${SEO_LIMITS.titleMax} caractères ; sinon le titre s'affiche seul.`}>
                 <Input {...register("metaTitle")} />
               </Field>
               <Field label="Méta-description" error={errors.metaDescription?.message} counter={{ value: (v.metaDescription ?? "").trim().length, min: SEO_LIMITS.descMin, max: SEO_LIMITS.descMax }}>

@@ -112,7 +112,7 @@ export function SeoSettingsForm({ initial, canEdit, envSiteUrl }: { initial: Seo
             <Card>
               <CardHeader><CardTitle>Paramètres globaux</CardTitle><CardDescription>Valeurs par défaut utilisées quand une page n&apos;a pas de métadonnées personnalisées.</CardDescription></CardHeader>
               <CardContent className="grid gap-4">
-                {text("siteName", "Nom du site", { hint: "Ajouté à la fin de chaque titre : « Titre | Nom du site »." })}
+                {text("siteName", "Nom du site", { hint: "Ajouté à la fin des titres (« Titre | Nom du site ») seulement si le total tient en 60 caractères." })}
                 {text("defaultTitle", "Titre SEO du site (par défaut)", { counter: [SEO_LIMITS.titleMin, SEO_LIMITS.titleMax] })}
                 {text("defaultDescription", "Méta-description par défaut", { rows: 3, counter: [SEO_LIMITS.descMin, SEO_LIMITS.descMax] })}
                 {text("defaultKeywords", "Mots-clés par défaut", { hint: "Séparés par des virgules." })}

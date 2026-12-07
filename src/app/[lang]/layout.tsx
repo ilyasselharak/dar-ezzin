@@ -4,7 +4,7 @@ import { Providers } from "@/components/providers";
 import { I18nProvider } from "@/i18n/client";
 import { dirOf, LANG_TAG, LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { keywordList, siteBase } from "@/lib/seo";
+import { keywordList, siteBase, STORE_NAME_AR } from "@/lib/seo";
 import { getSeoSettings } from "@/server/queries/seo";
 import "../globals.css";
 
@@ -17,11 +17,11 @@ export function generateStaticParams() {
 
 // Site-wide defaults, editable in Admin → SEO → Paramètres globaux. Pages override them.
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getSeoSettings();
+  const [seo, locale] = await Promise.all([getSeoSettings(), getLocale()]);
   const keywords = keywordList(seo.defaultKeywords);
   return {
     metadataBase: new URL(siteBase(seo)),
-    title: { default: seo.defaultTitle, template: `%s | ${seo.siteName}` },
+    title: { default: seo.defaultTitle, template: `%s | ${locale === "ar" ? STORE_NAME_AR : seo.siteName}` },
     description: seo.defaultDescription,
     ...(keywords.length ? { keywords } : {}),
     applicationName: seo.siteName,
