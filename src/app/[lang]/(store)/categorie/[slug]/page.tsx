@@ -6,7 +6,7 @@ import { Link } from "@/i18n/client";
 import { localName } from "@/i18n/config";
 import { fmt } from "@/i18n/fmt";
 import { getDictionary, getLocale } from "@/i18n/server";
-import { getCategoryBySlug, listProducts } from "@/server/queries/catalog";
+import { categoryProductCount, getCategoryBySlug, listProducts } from "@/server/queries/catalog";
 import { getSeoSettings } from "@/server/queries/seo";
 import { parseListingParams } from "@/lib/listing-params";
 import { keywordList, pagedPath, pagedTitle } from "@/lib/seo";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const { slug } = await params;
   const [category, seo, locale] = await Promise.all([getCategoryBySlug(slug), getSeoSettings(), getLocale()]);
   if (!category) return {};
-  const t = await getDictionary(locale);
+  const [t, productCount] = await Promise.all([getDictionary(locale), categoryProductCount(category)]);
   const { hasFilters, page } = parseListingParams(await searchParams);
   const meta = category.seo;
   const name = localName(locale, category);
@@ -39,7 +39,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
     ogTitle: locale === "ar" ? null : meta.ogTitle,
     ogDescription: locale === "ar" ? null : meta.ogDescription,
     // Filtered/sorted variants stay out of the index; pagination stays indexable.
-    noIndex: hasFilters || meta.noindex,
+    // An empty category (0 active products) is noindex until stocked again (DAR-004); same rule as the sitemap.
+    noIndex: hasFilters || meta.noindex || productCount === 0,
     noFollow: meta.nofollow,
     seo,
   });

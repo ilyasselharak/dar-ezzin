@@ -4,6 +4,7 @@ import { DEFAULT_SEO, renderedTitle, type SeoMetaValues, type SeoSettingsValues 
 import { LANG_TAG, localizePath, OG_LOCALE, type Locale } from "@/i18n/config";
 import { ar } from "@/i18n/dictionaries/ar";
 import { fr } from "@/i18n/dictionaries/fr";
+import { SITE_URL } from "@/lib/constants";
 
 export type SeoSettings = SeoSettingsValues;
 export type SeoMeta = SeoMetaValues;
@@ -16,7 +17,7 @@ export const STORE_NAME_AR = ar.brand.name;
 const STORE_ALIASES = [STORE_NAME_AR, fr.brand.name];
 
 /** Public origin used in canonicals, sitemaps and JSON-LD (Admin → SEO override, else NEXT_PUBLIC_SITE_URL). */
-const LIVE_URL = "https://www.dar-ezzin.ma";
+const LIVE_URL = SITE_URL;
 
 export function siteBase(seo?: Pick<SeoSettings, "canonicalBaseUrl"> | null) {
   const raw = (seo?.canonicalBaseUrl?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(/\/+$/, "");

@@ -60,6 +60,14 @@ export const searchSuggestions = unstable_cache((q: string) => publicQuery(api.c
 
 export const getCategoryBySlug = unstable_cache((slug: string) => publicQuery(api.catalog.categoryBySlug, { slug }), ["category-by-slug", V], CACHE);
 
+/**
+ * Active products shown on a category page (its own + direct sub-categories), i.e. the grid on
+ * page 1 without filters. 0 = empty category: noindex and out of the sitemap until stocked (DAR-004).
+ */
+export async function categoryProductCount(category: { id: string; children: { id: string }[] }) {
+  return (await listProducts({ categoryId: category.id, includeChildCategories: category.children.map((c) => c.id) })).total;
+}
+
 export const getBrandBySlug = unstable_cache((slug: string) => publicQuery(api.catalog.brandBySlug, { slug }), ["brand-by-slug", V], CACHE);
 
 /** Never cached — used to price the cart and at checkout. */

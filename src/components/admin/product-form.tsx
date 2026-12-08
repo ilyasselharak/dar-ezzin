@@ -18,6 +18,7 @@ import { ImageManager } from "@/components/admin/image-manager";
 import { productFormSchema, type ProductFormInput, type ProductFormValues } from "@/lib/validators/catalog";
 import { saveProduct } from "@/server/actions/products";
 import { cn, slugify } from "@/lib/utils";
+import { SITE_HOST } from "@/lib/constants";
 
 type Option = { id: string; name: string };
 const NONE = "__none__";
@@ -160,7 +161,7 @@ export function ProductForm({ productId, initial, categories, brands }: { produc
               <div className="rounded-xl border bg-background p-4">
                 <p className="text-xs text-muted-foreground">Aperçu Google</p>
                 <p className="mt-1 truncate text-lg text-[#1a0dab] dark:text-[#8ab4f8]">{metaTitle || `${name || "Nom du produit"} — Prix Maroc`} | Dar Ezzin</p>
-                <p className="truncate text-xs text-[#006621] dark:text-[#bdc1c6]">darezzin.ma › produit › {slug}</p>
+                <p className="truncate text-xs text-[#006621] dark:text-[#bdc1c6]">{SITE_HOST} › produit › {slug}</p>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{metaDescription || shortDescription || "La description sera générée automatiquement à partir du résumé et du prix."}</p>
               </div>
             </CardContent>
