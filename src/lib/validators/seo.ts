@@ -1,8 +1,17 @@
 import { z } from "zod";
 import { isProtectedRobotsPath } from "@convex/lib/seoRules";
+import { SITE_HOST, SITE_URL } from "@/lib/constants";
 import { slugSchema } from "./common";
 
 const text = (max: number) => z.string().trim().max(max, `${max} caractères maximum`).optional().default("");
+
+const hostOf = (v: string) => {
+  try {
+    return new URL(v).host.toLowerCase();
+  } catch {
+    return null;
+  }
+};
 
 const canonicalSchema = text(500).refine((v) => !v || v.startsWith("/") || /^https?:\/\/[^\s]+$/i.test(v), "Chemin (/…) ou URL complète (https://…)");
 const imageKey = z
@@ -51,7 +60,10 @@ export const seoSettingsFormSchema = z
     defaultTitle: z.string().trim().min(10).max(90),
     defaultDescription: z.string().trim().min(50).max(200),
     defaultKeywords: text(500),
-    canonicalBaseUrl: text(200).refine((v) => !v || /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(v.replace(/\/$/, "")), "URL d'origine sans chemin, ex : https://www.darezzin.ma"),
+    canonicalBaseUrl: text(200)
+      .refine((v) => !v || /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(v.replace(/\/$/, "")), `URL d'origine sans chemin, ex : ${SITE_URL}`)
+      // Any other host would move every canonical, sitemap and JSON-LD URL off the live domain (DAR-001).
+      .refine((v) => !v || hostOf(v) === SITE_HOST, `Seul le domaine du site est accepté : ${SITE_URL} (ou laissez vide).`),
     robotsIndex: z.boolean(),
     robotsFollow: z.boolean(),
     ogTitle: text(120),

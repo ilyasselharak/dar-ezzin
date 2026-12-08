@@ -1,5 +1,5 @@
 import "server-only";
-import { getActiveBrands, getSitemapData } from "@/server/queries/catalog";
+import { categoryProductCount, getActiveBrands, getCategoryBySlug, getSitemapData } from "@/server/queries/catalog";
 import { getSeoSettings } from "@/server/queries/seo";
 import { STATIC_PAGES } from "@/lib/content/pages";
 import { imageUrl } from "@/lib/images";
@@ -23,20 +23,30 @@ const selfCanonical = (seo: SeoSettings, path: string, canonical: string | null)
 export async function sitemapEntries(section: SitemapSection): Promise<Entry[]> {
   const [data, seo] = await Promise.all([getSitemapData(), getSeoSettings()]);
   if (!seo.robotsIndex) return [];
-  const now = Date.now();
   switch (section) {
-    case "pages":
+    case "pages": {
+      // Home and promotions list catalogue products, so their real lastmod is the latest catalogue change
+      // (never the request time). Editorial pages have no stored date: no lastmod. /recherche is noindex (DAR-015).
+      const catalogUpdated = Math.max(0, ...data.products.map((p) => p.updatedAt), ...data.categories.map((c) => c.updatedAt));
+      const lastmod = catalogUpdated || undefined;
       return [
-        { loc: urlFor("/", seo), lastmod: now, changefreq: "daily", priority: 1 },
-        { loc: urlFor("/promotions", seo), lastmod: now, changefreq: "daily", priority: 0.8 },
-        { loc: urlFor("/recherche", seo), lastmod: now, changefreq: "daily", priority: 0.6 },
+        { loc: urlFor("/", seo), lastmod, changefreq: "daily", priority: 1 },
+        { loc: urlFor("/promotions", seo), lastmod, changefreq: "daily", priority: 0.8 },
         ...(seo.sitemapIncludeStaticPages
           ? Object.keys(STATIC_PAGES).map((p) => ({ loc: urlFor(`/${p}`, seo), changefreq: "yearly", priority: 0.3 }))
           : []),
       ];
-    case "categories":
+    }
+    case "categories": {
+      // Empty categories (0 active products) are noindex (see categorie/[slug]); they come back once stocked (DAR-004).
+      const stocked = await Promise.all(
+        data.categories.map(async (c) => {
+          const category = await getCategoryBySlug(c.slug);
+          return category ? (await categoryProductCount(category)) > 0 : false;
+        }),
+      );
       return data.categories
-        .filter((c) => !c.noindex && selfCanonical(seo, `/categorie/${c.slug}`, c.canonicalUrl))
+        .filter((c, i) => stocked[i] && !c.noindex && selfCanonical(seo, `/categorie/${c.slug}`, c.canonicalUrl))
         .map((c) => ({
           loc: urlFor(`/categorie/${c.slug}`, seo),
           lastmod: c.updatedAt,
@@ -44,6 +54,7 @@ export async function sitemapEntries(section: SitemapSection): Promise<Entry[]> 
           priority: 0.9,
           images: seo.sitemapIncludeImages && c.imageKey ? [imageUrl(c.imageKey, 1200)] : undefined,
         }));
+    }
     case "products":
       return data.products
         .filter((p) => !p.noindex && selfCanonical(seo, `/produit/${p.slug}`, p.canonicalUrl))

@@ -2,6 +2,10 @@ import type { OrderStatus } from "@/lib/types";
 
 export const SITE_NAME = "Dar Ezzin";
 
+/** The one live, canonical origin (www.darezzin.ma does not resolve). Admin → SEO may only set this host. */
+export const SITE_URL = "https://www.dar-ezzin.ma";
+export const SITE_HOST = new URL(SITE_URL).host;
+
 /** Main Moroccan cities offered at checkout (free text is also accepted). */
 export const MOROCCAN_CITIES = [
   "Casablanca", "Rabat", "Marrakech", "Fès", "Tanger", "Agadir", "Meknès", "Oujda", "Kénitra", "Tétouan",

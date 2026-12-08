@@ -18,6 +18,7 @@ import { SingleImageField } from "@/components/admin/image-manager";
 import { BASE_ROBOTS_DISALLOW, SEO_LIMITS } from "@convex/lib/seoRules";
 import { seoSettingsFormSchema, type SeoSettingsFormInput, type SeoSettingsFormValues } from "@/lib/validators/seo";
 import { saveSeoSettings } from "@/server/actions/seo";
+import { SITE_URL } from "@/lib/constants";
 
 type Name = Path<SeoSettingsFormInput>;
 const NONE = "__none__";
@@ -116,7 +117,7 @@ export function SeoSettingsForm({ initial, canEdit, envSiteUrl }: { initial: Seo
                 {text("defaultTitle", "Titre SEO du site (par défaut)", { counter: [SEO_LIMITS.titleMin, SEO_LIMITS.titleMax] })}
                 {text("defaultDescription", "Méta-description par défaut", { rows: 3, counter: [SEO_LIMITS.descMin, SEO_LIMITS.descMax] })}
                 {text("defaultKeywords", "Mots-clés par défaut", { hint: "Séparés par des virgules." })}
-                {text("canonicalBaseUrl", "URL canonique du site", { placeholder: envSiteUrl || "https://www.darezzin.ma", hint: `Origine utilisée dans les URL canoniques, le sitemap et le JSON-LD. Vide = NEXT_PUBLIC_SITE_URL (${envSiteUrl || "non défini"}).` })}
+                {text("canonicalBaseUrl", "URL canonique du site", { placeholder: SITE_URL, hint: `Origine utilisée dans les URL canoniques, le sitemap et le JSON-LD. Seul ${SITE_URL} est accepté. Vide = NEXT_PUBLIC_SITE_URL (${envSiteUrl || "non défini"}).` })}
               </CardContent>
             </Card>
             <Card>
