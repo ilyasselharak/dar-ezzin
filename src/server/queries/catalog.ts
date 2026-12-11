@@ -11,7 +11,7 @@ const CACHE = { tags: [TAGS.catalog], revalidate: 600 };
  * Bump when the shape of a cached Convex result changes: the data cache survives deployments
  * (Vercel), so old-shaped entries would otherwise be served to new code.
  */
-const V = "v3";
+const V = "v4";
 
 export type ProductCardData = FunctionReturnType<typeof api.catalog.homeCollections>["featured"][number];
 

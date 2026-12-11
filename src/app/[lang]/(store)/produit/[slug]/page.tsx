@@ -9,7 +9,7 @@ import { ProductRail } from "@/components/store/product-card";
 import { Price } from "@/components/store/price";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Link } from "@/i18n/client";
-import { localizePath, localName, type Locale } from "@/i18n/config";
+import { localizePath, localName } from "@/i18n/config";
 import { fmt, plural } from "@/i18n/fmt";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { getProductBySlug, getRelatedProducts } from "@/server/queries/catalog";
@@ -20,26 +20,10 @@ import { localizedMetadata } from "@/lib/seo-server";
 import { imageUrl } from "@/lib/images";
 import { discountPercent, formatPrice } from "@/lib/money";
 import { cn, truncate } from "@/lib/utils";
+import { productDisplayName, productImageAlt } from "@/lib/product-name";
 import { fitFallbackTitle } from "@convex/lib/seoRules";
 
 type Spec = { label: string; value: string };
-
-/**
- * Name shown to shoppers and search engines (H1, JSON-LD name, last breadcrumb, image alt): the SEO H1
- * from Admin, else the display name with clean spacing, never the raw internal name when an H1 exists (DAR-008).
- * Arabic: the Arabic name when written, else the same French display name.
- */
-function productDisplayName(locale: Locale, product: { name: string; nameAr?: string | null; seo: { h1?: string } }) {
-  const clean = (s: string) => s.replace(/\s+/g, " ").trim();
-  const fr = clean(product.seo.h1?.trim() || product.name);
-  return locale === "ar" && product.nameAr?.trim() ? clean(product.nameAr) : fr;
-}
-
-/** A stored image alt that only repeats the raw internal name counts as missing, so the display name is used instead. */
-function imageAlt(alt: string | null | undefined, product: { name: string }) {
-  const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
-  return alt?.trim() && norm(alt) !== norm(product.name) ? alt : null;
-}
 
 // ISR: rendered on first visit, cached, and refreshed when the catalog tag is invalidated
 export const revalidate = 600;
@@ -64,7 +48,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/produit/[s
     path: `/produit/${product.slug}`,
     canonical: meta.canonicalUrl,
     image: ogKey ? imageUrl(ogKey, 1200) : undefined,
-    imageAlt: meta.ogImageKey ? undefined : (imageAlt(product.images[0]?.alt, product) ?? productDisplayName(locale, product)),
+    imageAlt: meta.ogImageKey ? undefined : (productImageAlt(product.images[0]?.alt, product) ?? productDisplayName(locale, product)),
     keywords: keywordList(locale === "ar" ? meta.keywordsAr : meta.keywords),
     ogTitle: locale === "ar" ? null : meta.ogTitle,
     ogDescription: locale === "ar" ? null : meta.ogDescription,
@@ -140,7 +124,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/produit
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <ProductGallery images={product.images.map((i) => ({ key: i.key, alt: imageAlt(i.alt, product) }))} name={displayName} />
+            <ProductGallery images={product.images.map((i) => ({ key: i.key, alt: productImageAlt(i.alt, product) }))} name={displayName} />
           </div>
 
           <div className="space-y-6">

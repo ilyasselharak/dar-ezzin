@@ -34,6 +34,8 @@ export function makeCardLoader(ctx: Ctx) {
       id: p._id as string,
       name: p.name,
       nameAr: p.nameAr ?? null,
+      /** SEO H1 for the card name and alt (DAR-027); the storefront falls back to the name when absent. */
+      seo: { h1: p.seo?.h1 ?? null },
       slug: p.slug,
       price: p.price,
       compareAtPrice: p.compareAtPrice ?? null,
