@@ -6,6 +6,7 @@ import { localName } from "@/i18n/config";
 import { fmt } from "@/i18n/fmt";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { discountPercent } from "@/lib/money";
+import { productDisplayName, productImageAlt } from "@/lib/product-name";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/server/queries/catalog";
 
@@ -15,7 +16,8 @@ const LOW_STOCK = 3;
 export async function ProductCard({ product, priority }: { product: ProductCardData; priority?: boolean }) {
   const locale = await getLocale();
   const t = await getDictionary(locale);
-  const name = localName(locale, product);
+  // Same display name as the product H1, and the same alt rule as the product gallery (DAR-008, DAR-027).
+  const name = productDisplayName(locale, product);
   const [first, second] = product.images;
   const off = discountPercent(product.price, product.compareAtPrice);
   const stock =
@@ -30,7 +32,7 @@ export async function ProductCard({ product, priority }: { product: ProductCardD
       <Link href={`/produit/${product.slug}`} prefetch={false} tabIndex={-1} aria-hidden className="relative m-2 mb-0 block aspect-square overflow-hidden rounded-2xl bg-stage">
         <StoreImage
           imageKey={first?.key}
-          alt={first?.alt ?? name}
+          alt={productImageAlt(first?.alt, product) ?? name}
           fill
           sizes="(min-width: 1280px) 290px, (min-width: 768px) 33vw, 50vw"
           className={cn("object-contain p-5 transition-transform duration-500 group-hover:scale-[1.03]", product.stock <= 0 && "opacity-60")}
@@ -56,9 +58,10 @@ export async function ProductCard({ product, priority }: { product: ProductCardD
             </p>
           </div>
           <div className="relative z-10 shrink-0">
+            {/* The cart keeps the catalog name, as the product page buy box does (DAR-008): no change to the cart flow. */}
             <AddToCartButton
               variant="icon"
-              product={{ productId: product.id, slug: product.slug, name, price: product.price, imageKey: first?.key ?? null, maxQuantity: product.stock }}
+              product={{ productId: product.id, slug: product.slug, name: localName(locale, product), price: product.price, imageKey: first?.key ?? null, maxQuantity: product.stock }}
             />
           </div>
         </div>
